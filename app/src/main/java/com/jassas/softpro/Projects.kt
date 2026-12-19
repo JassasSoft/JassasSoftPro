@@ -39,7 +39,8 @@ object Projects {
     }
 
     fun list(context: Context): List<ProjectInfo> {
-        return root(context).listFiles { f -> f.isDirectory }?.mapNotNull { d ->
+        val dirs = root(context).listFiles { f -> f.isDirectory } ?: return emptyList()
+        return dirs.mapNotNull { d ->
             val m = meta(d)
             ProjectInfo(
                 d.name,
@@ -48,7 +49,7 @@ object Projects {
                 d,
                 m.optLong("updatedAt", d.lastModified())
             )
-        }?.sortedByDescending { it.updatedAt } ?: emptyList()
+        }.sortedByDescending { it.updatedAt }
     }
 
     fun totalBytes(context: Context): Long {
@@ -138,14 +139,13 @@ object Projects {
     }
 
     private fun openZip(context: Context, uri: Uri): ZipInputStream {
-        return ZipInputStream((context.contentResolver.openInputStream(uri) ?: error("تعذر فتح الملف")).buffered())
+        val input = context.contentResolver.openInputStream(uri) ?: error("تعذر فتح الملف")
+        return ZipInputStream(input.buffered())
     }
 
     fun files(project: ProjectInfo): List<File> {
         return project.dir.walkTopDown().filter { f ->
-            if (!f.isFile) {
-                return@filter false
-            }
+            if (!f.isFile) return@filter false
             val rel = f.relativeTo(project.dir).path.replace('\\', '/')
             !rel.startsWith(".jassas/") && rel != "jassas.json" && !rel.startsWith("build/") && rel != "build"
         }.sortedBy { it.path }.toList()
@@ -172,8 +172,7 @@ object Projects {
 
     fun history(project: ProjectInfo, file: File): List<File> {
         val rel = file.relativeTo(project.dir).path.replace('/', '_').replace('\\', '_')
-        return File(project.dir, ".jassas/history/$rel").listFiles()
-            ?.sortedByDescending { it.name } ?: emptyList()
+        return File(project.dir, ".jassas/history/$rel").listFiles()?.sortedByDescending { it.name } ?: emptyList()
     }
 
     fun restore(project: ProjectInfo, file: File, snapshot: File) {
