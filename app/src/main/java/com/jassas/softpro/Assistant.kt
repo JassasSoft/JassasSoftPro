@@ -18,11 +18,11 @@ data class Diagnosis(
 )
 
 object ErrorDoctor {
-    private val rules = listOf<Pair<Regex, Diagnosis>>(
+    private val rules: List<Pair<Regex, Diagnosis>> = listOf(
         Regex("Unresolved reference:\\s*(\\w+)") to Diagnosis(
             "مرجع غير معروف",
-            "يا هندسة، الكود يستدعي اسماً غير معرّف. غالباً اسم ملف/كلاس مختلف أو استيراد ناقص.",
-            "راجع الإملاء، وأضف import الصحيح، وتأكد أن الملف في نفس الحزمة."
+            "الكود يستدعي اسماً غير معرّف. غالباً استيراد ناقص أو إملاء خاطئ.",
+            "راجع الإملاء وأضف import الصحيح."
         ),
         Regex("(?i)cannot find symbol") to Diagnosis(
             "رمز غير موجود (Java)",
@@ -32,37 +32,32 @@ object ErrorDoctor {
         Regex("(?i)INSTALL_PARSE_FAILED_NO_CERTIFICATES") to Diagnosis(
             "الحزمة غير موقّعة",
             "أندرويد رفض التثبيت لأن APK بلا توقيع صالح.",
-            "أعد البناء من جساس ليوقّع الحزمة بمفتاحك، ولا تعدّل APK بعد التوقيع."
+            "أعد البناء من جساس ليوقّع الحزمة بمفتاحك."
         ),
         Regex("(?i)INSTALL_FAILED_UPDATE_INCOMPATIBLE") to Diagnosis(
             "توقيع مختلف عن النسخة المثبتة",
             "التطبيق المثبت موقّع بمفتاح آخر.",
-            "احذف النسخة القديمة ثم ثبّت الجديدة — أو استخدم نفس المفتاح الأصلي."
+            "احذف النسخة القديمة ثم ثبّت الجديدة."
         ),
         Regex("(?i)Duplicate class") to Diagnosis(
             "كلاس مكرر بين المكتبات",
             "مكتبتان تحتويان نفس الكلاسات.",
-            "احذف إحدى المكتبتين أو وحّد الإصدارات في build.gradle."
+            "وحّد إصدارات المكتبات في build.gradle."
         ),
         Regex("(?i)Manifest merger failed") to Diagnosis(
             "تعارض دمج Manifest",
             "إعدادات مكتبة تتعارض مع Manifest تطبيقك.",
-            "اقرأ سطر السبب في السجل، وأضف tools:replace للخاصية المتعارضة."
-        ),
-        Regex("(?i)(END header not found|not a zip|zip file)") to Diagnosis(
-            "ملف ZIP تالف",
-            "الأرشيف غير مكتمل أو ليس ZIP حقيقياً.",
-            "أعد تصدير المشروع كـ ZIP من مصدره وجرب مجدداً."
+            "أضف tools:replace للخاصية المتعارضة."
         ),
         Regex("(?i)OutOfMemoryError") to Diagnosis(
             "نفاد الذاكرة",
             "المشروع أكبر من ذاكرة عملية البناء.",
-            "قلّص الأصول الكبيرة، أو استخدم البناء السحابي لاحقاً."
+            "قلّص الأصول الكبيرة أو استخدم البناء السحابي."
         ),
         Regex("(?i)AAPT: error") to Diagnosis(
             "خطأ موارد",
-            "ملف موارد XML غير صالح (وسم غير مغلق أو خاصية خاطئة).",
-            "افتح الملف المذكور في السطر التالي للخطأ وصحح الوسم/الخاصية."
+            "ملف موارد XML غير صالح.",
+            "صحح الوسم/الخاصية المذكورة في السطر التالي."
         )
     )
 
@@ -77,10 +72,7 @@ fun AssistantScreen() {
     var results by remember { mutableStateOf<List<Diagnosis>?>(null) }
 
     Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
@@ -90,7 +82,7 @@ fun AssistantScreen() {
             color = Gold
         )
         Text(
-            "الصق خطأ البناء أو التثبيت وسأشرحه لك بالعربي. نسخة قواعد محلية تعمل بدون إنترنت.",
+            "الصق خطأ البناء أو التثبيت وسأشرحه لك بالعربي. قواعد محلية بدون إنترنت.",
             color = Muted,
             fontSize = 13.sp
         )
@@ -108,7 +100,7 @@ fun AssistantScreen() {
         }
         results?.let { list ->
             if (list.isEmpty()) {
-                Text("لم أتعرف على نمط معروف — جرّب نسخ السطر الأول الكامل من الخطأ.", color = Muted)
+                Text("لم أتعرف على نمط معروف.", color = Muted)
             }
             list.forEach { d ->
                 Card(colors = CardDefaults.cardColors(containerColor = Surface2)) {
@@ -116,9 +108,9 @@ fun AssistantScreen() {
                         Modifier.padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text("🔎 " + d.title, fontWeight = FontWeight.Bold)
+                        Text("🔎 ${d.title}", fontWeight = FontWeight.Bold)
                         Text(d.explanation)
-                        Text("الحل المقترح: " + d.fix, color = Emerald)
+                        Text("الحل: ${d.fix}", color = Emerald)
                     }
                 }
             }
