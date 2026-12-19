@@ -49,15 +49,10 @@ object ErrorDoctor {
             "إعدادات مكتبة تتعارض مع Manifest تطبيقك.",
             "أضف tools:replace للخاصية المتعارضة."
         ),
-        Regex("(?i)OutOfMemoryError") to Diagnosis(
-            "نفاد الذاكرة",
-            "المشروع أكبر من ذاكرة عملية البناء.",
-            "قلّص الأصول الكبيرة أو استخدم البناء السحابي."
-        ),
         Regex("(?i)AAPT: error") to Diagnosis(
             "خطأ موارد",
             "ملف موارد XML غير صالح.",
-            "صحح الوسم/الخاصية المذكورة في السطر التالي."
+            "صحح الوسم/الخاصية المذكورة."
         )
     )
 
@@ -75,17 +70,8 @@ fun AssistantScreen() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            "🩺 Jassas Error Doctor",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = Gold
-        )
-        Text(
-            "الصق خطأ البناء أو التثبيت وسأشرحه لك بالعربي. قواعد محلية بدون إنترنت.",
-            color = Muted,
-            fontSize = 13.sp
-        )
+        Text("🩺 Jassas Error Doctor", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Gold)
+        Text("الصق خطأ البناء وسأشرحه بالعربي.", color = Muted, fontSize = 13.sp)
         OutlinedTextField(
             input,
             { input = it },
@@ -104,10 +90,7 @@ fun AssistantScreen() {
             }
             list.forEach { d ->
                 Card(colors = CardDefaults.cardColors(containerColor = Surface2)) {
-                    Column(
-                        Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("🔎 ${d.title}", fontWeight = FontWeight.Bold)
                         Text(d.explanation)
                         Text("الحل: ${d.fix}", color = Emerald)
