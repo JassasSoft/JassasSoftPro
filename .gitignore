@@ -1,6 +1,5 @@
 *.apk
 *.jar
-*.png
 build/
 .gradle/
 .idea/
