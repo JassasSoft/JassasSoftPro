@@ -9,7 +9,7 @@ android {
     defaultConfig {
         applicationId = "com.jassas.webapp"
         minSdk = 21
-        targetSdk = 29
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
     }

@@ -126,7 +126,14 @@ object WebApkBuilder {
                         } else {
                             emit(BuildEvent.Log("⚠️ الاسم أطول من مساحة القالب — سيظهر داخل التطبيق فقط"))
                         }
-                        entry("resources.arsc", arsc)
+                        run {
+                            val e = ZipEntry("resources.arsc")
+                            e.method = ZipEntry.STORED
+                            e.size = arsc.size.toLong()
+                            e.compressedSize = arsc.size.toLong()
+                            e.crc = java.util.zip.CRC32().apply { update(arsc) }.value
+                            zout.putNextEntry(e); zout.write(arsc); zout.closeEntry()
+                        }
                     }
                     if (iconPng != null) emit(BuildEvent.Log("🎨 تم استبدال الأيقونة"))
                     entry(

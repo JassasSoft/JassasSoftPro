@@ -8,11 +8,11 @@ android {
     namespace = "com.jassas.softpro"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.jassas.softpro"
+        applicationId = "com.jassas.studiopro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
     buildFeatures { compose = true }
     compileOptions {
