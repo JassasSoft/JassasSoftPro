@@ -4,3 +4,6 @@ build/
 .gradle/
 .idea/
 local.properties
+logs.zip
+ci-logs/
+build.log
