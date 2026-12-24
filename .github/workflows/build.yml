@@ -9,11 +9,20 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.13' }
-      - run: |
+      - name: Android SDK
+        run: |
           SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -f "$SDKMGR" ] || SDKMGR="$(find "$ANDROID_HOME" -name sdkmanager 2>/dev/null | head -1)"
           yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
-          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" "build-tools;36.0.0" >/dev/null 2>&1 || true
       - run: gradle wrapper --gradle-version 8.13
-      - run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      - name: Build
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
       - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: build-log, path: build.log }
+      - uses: actions/upload-artifact@v4
+        if: success()
         with: { name: JassasStudioPro-APK, path: app/build/outputs/apk/debug/app-debug.apk }

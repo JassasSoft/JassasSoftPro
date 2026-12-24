@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -32,13 +33,13 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 
-val Navy = Color(0xFF071426)
-val Blue = Color(0xFF2979FF)
-val Gold = Color(0xFFFFC857)
-val Emerald = Color(0xFF00D49A)
+val Navy = Color(0xFF0A1220)
+val Blue = Color(0xFF4DE8FF)
+val Gold = Color(0xFFE8B84B)
+val Emerald = Color(0xFF4DFF88)
 val Ink = Color(0xFFF5F7FF)
 val Muted = Color(0xFFB7C9E8)
-val Surface2 = Color(0xFF102440)
+val Surface2 = Color(0xFF101C30)
 
 private val JassasColors = darkColorScheme(
     primary = Blue, secondary = Gold, background = Navy, surface = Surface2,
@@ -81,7 +82,7 @@ fun LoginScreen(onDone: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("JASSAS SOFT PRO", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("استديو جساس برو", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text(
             if (setup) "إنشاء حساب محلي (أول تشغيل)" else "🔐 تسجيل الدخول",
             fontSize = 20.sp, fontWeight = FontWeight.Bold
@@ -232,7 +233,7 @@ fun HomeScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("JASSAS SOFT PRO", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("استديو جساس برو", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text("مرحباً بك يا مبدع 👋", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("ما عندك لابتوب؟ ما مشكلة! اكتبها. ابنِها. انشرها.", color = Muted)
         Button(Modifier.fillMaxWidth(), enabled = !busy, onClick = { showNew = true }) {
@@ -435,7 +436,7 @@ fun SettingsScreen(openAdmin: () -> Unit) {
         HorizontalDivider(color = Surface2)
         TextButton(onClick = { Auth.logout(context) }) { Text("🚪 تسجيل الخروج") }
         Text(
-            "Jassas Soft Pro v1.1.0",
+            "استديو جساس برو v2.0.0",
             fontWeight = FontWeight.Bold,
             modifier = Modifier.clickable {
                 taps++
