@@ -78,7 +78,7 @@ fun LoginScreen(onDone: () -> Unit) {
     var pin2 by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -107,7 +107,7 @@ fun LoginScreen(onDone: () -> Unit) {
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Spacer(Modifier.height(12.dp))
         Button(
-            Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             onClick = {
                 if (setup) {
                     when {
@@ -230,23 +230,23 @@ fun HomeScreen(
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("استديو جساس برو", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text("مرحباً بك يا مبدع 👋", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("ما عندك لابتوب؟ ما مشكلة! اكتبها. ابنِها. انشرها.", color = Muted)
-        Button(Modifier.fillMaxWidth(), enabled = !busy, onClick = { showNew = true }) {
+        Button(modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = { showNew = true }) {
             Text("+ إنشاء مشروع ويب جديد", fontSize = 17.sp)
         }
-        OutlinedButton(Modifier.fillMaxWidth(), enabled = !busy, onClick = {
+        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
             zipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
         }) { Text("📦 استيراد مشروع ZIP", fontSize = 17.sp) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(Modifier.weight(1f), enabled = !busy && projects.isNotEmpty(), onClick = { runDoctor(projects.first()) }) {
+            OutlinedButton(modifier = Modifier.weight(1f), enabled = !busy && projects.isNotEmpty(), onClick = { runDoctor(projects.first()) }) {
                 Text("🩺 فحص ذكي")
             }
-            OutlinedButton(Modifier.weight(1f), enabled = !busy && projects.isNotEmpty(), onClick = { filesPicker.launch(arrayOf("*/*")) }) {
+            OutlinedButton(modifier = Modifier.weight(1f), enabled = !busy && projects.isNotEmpty(), onClick = { filesPicker.launch(arrayOf("*/*")) }) {
                 Text("📄 رفع ملفات")
             }
         }
@@ -418,7 +418,7 @@ fun SettingsScreen(openAdmin: () -> Unit) {
         }
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("⚙️ الإعدادات", fontSize = 22.sp, fontWeight = FontWeight.Bold)
