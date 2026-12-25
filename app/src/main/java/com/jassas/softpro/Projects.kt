@@ -182,4 +182,37 @@ object Projects {
     fun delete(project: ProjectInfo) {
         project.dir.deleteRecursively()
     }
+
+    fun addFilesSmart(context: Context, project: ProjectInfo, uris: List<android.net.Uri>) {
+        val moved = mutableMapOf<String, String>()
+        uris.forEach { uri ->
+            val raw = android.net.Uri.decode(uri.lastPathSegment ?: "file.bin").substringAfterLast('/')
+            val rel = smartPath(raw)
+            if (rel != raw) moved[raw] = rel
+            val out = File(project.dir, rel)
+            out.parentFile?.mkdirs()
+            context.contentResolver.openInputStream(uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
+        }
+        if (moved.isNotEmpty()) relink(project.dir, moved)
+        writeMeta(project.dir, project.name, project.type)
+    }
+    private fun smartPath(name: String): String {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        return when {
+            name.equals("index.html", true) -> name
+            ext in setOf("png","jpg","jpeg","gif","svg","webp","ico") -> "assets/img/$name"
+            ext in setOf("mp3","mp4","wav","ogg") -> "assets/media/$name"
+            ext in setOf("ttf","otf","woff","woff2") -> "assets/fonts/$name"
+            else -> name
+        }
+    }
+    private fun relink(dir: File, moved: Map<String, String>) {
+        dir.walkTopDown().filter { it.isFile && it.extension.lowercase() in setOf("html","htm","css") }.forEach { f ->
+            var t = f.readText()
+            moved.forEach { (old, rel) ->
+                t = t.replace("\"$old\"", "\"$rel\"").replace("'$old'", "'$rel'").replace("($old)", "($rel)")
+            }
+            f.writeText(t)
+        }
+    }
 }

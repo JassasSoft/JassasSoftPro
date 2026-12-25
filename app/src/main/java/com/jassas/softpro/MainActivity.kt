@@ -52,6 +52,7 @@ sealed interface Screen {
     data object Assistant : Screen
     data object Settings : Screen
     data object Admin : Screen
+    data object Info : Screen
     data class Editor(val project: ProjectInfo) : Screen
     data class Build(val project: ProjectInfo) : Screen
 }
@@ -130,7 +131,7 @@ fun JassasApp() {
     val context = LocalContext.current
     var authed by remember { mutableStateOf(Auth.isLoggedIn(context)) }
     if (!authed) {
-        LoginScreen(onDone = { authed = true })
+        AuthFlowScreen(onDone = { authed = true })
         return
     }
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
@@ -144,6 +145,7 @@ fun JassasApp() {
                     NavigationBarItem(screen == Screen.Projects, { screen = Screen.Projects }, icon = { Text("📁") }, label = { Text("المشاريع") })
                     NavigationBarItem(screen == Screen.Assistant, { screen = Screen.Assistant }, icon = { Text("🩺") }, label = { Text("المساعد") })
                     NavigationBarItem(screen == Screen.Settings, { screen = Screen.Settings }, icon = { Text("⚙️") }, label = { Text("الإعدادات") })
+                    NavigationBarItem(screen == Screen.Info, { screen = Screen.Info }, icon = { Text("ℹ️") }, label = { Text("حول") })
                 }
             }
         }
@@ -161,6 +163,7 @@ fun JassasApp() {
                 )
                 Screen.Assistant -> AssistantScreen()
                 Screen.Settings -> SettingsScreen(openAdmin = { screen = Screen.Admin })
+                Screen.Info -> InfoHubScreen()
                 Screen.Admin -> AdminScreen(onBack = { screen = Screen.Home })
                 is Screen.Editor -> EditorScreen(s.project)
                 is Screen.Build -> BuildScreen(s.project)
@@ -214,14 +217,7 @@ fun HomeScreen(
         scope.launch {
             busy = true; error = null
             try {
-                withContext(Dispatchers.IO) {
-                    uris.forEach { uri ->
-                        val name = Uri.decode(uri.lastPathSegment ?: "file.bin").substringAfterLast('/')
-                        context.contentResolver.openInputStream(uri)?.use { input ->
-                            File(target.dir, name).outputStream().use { input.copyTo(it) }
-                        }
-                    }
-                }
+                withContext(Dispatchers.IO) { Projects.addFilesSmart(context, target, uris) }
                 refresh()
                 runDoctor(target)
             } catch (e: Exception) { error = e.message }
@@ -286,9 +282,9 @@ fun HomeScreen(
                 showNew = false
                 scope.launch {
                     val p = withContext(Dispatchers.IO) { Projects.createWeb(context, newName.trim()) }
-                    newName = ""; refresh(); buildProject(p)
+                    newName = ""; refresh(); openProject(p)
                 }
-            }) { Text("إنشاء والبناء") }
+            }) { Text("إنشاء وفتح المحرر") }
         },
         dismissButton = { TextButton(onClick = { showNew = false }) { Text("إلغاء") } }
     )
@@ -338,7 +334,7 @@ fun HomeScreen(
                     }
                     if (r.issues.isNotEmpty()) {
                         Text("مشاكل:", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-                        r.issues.forEach { Text("✗ $it", fontSize = 12.sp) }
+                        r.issues.forEach { TextButton(onClick = { doctorReport = null; doctorProject?.let(openProject) }) { Text("✗ $it — افتح المحرر للإصلاح", fontSize = 12.sp) } }
                     }
                 }
             },
